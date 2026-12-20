@@ -1,13 +1,14 @@
-# 🛠️ Tasks for Motion (Frontend Architecture & Asset Clean-up)
+# 🛠️ Tasks for Motion (Frontend Architecture 
+)
 
-Your immediate task is to clean up and restructure our file directory to keep our codebase organized and maintainable.
+Your task is to make some changes on the UI and update.
 
 ---
 
 ### 🎯 Primary Objectives
 
-1. **CSS Files Directory:**
-   - Move all `.css` files into the `/style` folder.
+1. **Making agent to upload properties easier:**
+   - On the options where agent choose the property features remove the features options and add only one input for agent to type the options, make the input optional not required `/agent-loged/index.html`, `/agent-loged/style/style.css`, `/agent-loged/logic/jogic.js` file directory.
 
 2. **JavaScript Files Directory:**
    - Move all `.js` files into the `/logic` folder.
