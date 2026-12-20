@@ -39,6 +39,7 @@
              <a href="/agent-loged/setting">Setting</a>
              <a href="/agent-verification" id="verification-link">Verification</a>
              <a href="/boost-account"><i class="fas fa-rocket"></i> Boost</a>
+             <a href="/agent-loged/partner" id="partner-nav-link" style="display:none;"><i class="fas fa-star" style="color:#f7c948;"></i> Partner</a>
             <button class="logout-btn" onclick="logout()" title="Logout">
                 <i class="fas fa-sign-out-alt"></i> Logout
             </button>
@@ -52,6 +53,7 @@
                 <a href="/agent-loged/setting"><i class="fa-solid fa-gear"></i> Setting</a>
                 <a href="/agent-verification" id="verification-link"><i class="fa-solid fa-user-tie"></i> Verification</a>
                 <a href="/boost-account"><i class="fas fa-rocket"></i> Boost</a>
+                <a href="/agent-loged/partner" id="partner-nav-link-mobile" style="display:none;"><i class="fas fa-star" style="color:#f7c948;"></i> Partner</a>
                 <button class="logout-btn" onclick="logout()" title="Logout">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </button>
@@ -124,15 +126,16 @@
             
             <div class="modal-body">
                 <form enctype="multipart/form-data" id="propertyForm">
-                    <!-- Image Upload -->
+                    <!-- Combined Media Upload (images + video in one zone) -->
                     <div class="form-group">
-                        <label>Property Images</label>
+                        <label>Photos &amp; Video <span style="color:#888;font-size:12px;font-weight:400;">(up to 19 photos + 1 video)</span></label>
                         <div class="upload-preview" id="imagePreviewContainer"></div>
-                        <div class="image-upload-zone" onclick="document.getElementById('fileInput').click()">
-                            <input type="file" name="file" id="fileInput" class="upload-input" accept="image/*" multiple>
-                            <div class="upload-icon"><i class="fa-solid fa-cloud"></i></div>
-                            <div class="upload-text">Click to upload images</div>
-                            <div class="upload-hint">PNG, JPG, GIF, WEBP</div>
+                        <div id="videoPreviewContainer"></div>
+                        <div class="image-upload-zone" id="mediaUploadZone" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" name="file" id="fileInput" class="upload-input" accept="image/*,video/mp4,video/quicktime,video/webm,video/x-msvideo" multiple>
+                            <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                            <div class="upload-text">Click to upload photos or a video</div>
+                            <div class="upload-hint">PNG, JPG, WEBP · MP4, MOV, WEBM · max 200 MB per video</div>
                         </div>
                     </div>
 
@@ -141,9 +144,16 @@
                             <label>Property Title *</label>
                             <input type="text" name="title" required placeholder="e.g., Flats or Duplex, etc">
                         </div>
+                    </div>
+
+                    <div class="form-row">
                         <div class="form-group">
                             <label>Price (₦) *</label>
                             <input type="text" name="price" id="postPrice" inputmode="numeric" required min="0" placeholder="e.g. 1,500,000">
+                        </div>
+                        <div class="form-group">
+                            <label>Last / Floor Price (₦) <span style="color:#888;font-size:11px;font-weight:400;">(private — for AI negotiation only)</span></label>
+                            <input type="text" name="lastPrice" id="postLastPrice" inputmode="numeric" placeholder="e.g. 1,200,000">
                         </div>
                     </div>
 
@@ -197,6 +207,16 @@
                             </button>
                         </div>
                         <textarea name="description" id="postDescription" rows="3" placeholder="Describe the unique features of this property..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Inspection Time <span style="color:#888;font-size:11px;font-weight:400;">(when can buyers/tenants view?)</span></label>
+                        <input type="text" name="inspectionTime" id="postInspectionTime" placeholder="e.g. Mon–Fri 9am–5pm, or weekends by appointment">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Negotiation Note <span style="color:#888;font-size:11px;font-weight:400;">(private — guides Fred's price discussions)</span></label>
+                        <input type="text" name="negotiationNote" id="postNegotiationNote" placeholder="e.g. Price is firm, Can reduce slightly, Call agent for best offer">
                     </div>
 
                     <div class="form-group">
@@ -263,14 +283,16 @@
             <div class="modal-body">
                 <form enctype="multipart/form-data" id="editPropertyForm">
                     <div class="form-group">
-                        <label>Property Images</label>
+                        <label>Photos &amp; Video <span style="color:#888;font-size:12px;font-weight:400;">(up to 19 photos + 1 video)</span></label>
                         <div class="upload-preview" id="editImagePreviewContainer"></div>
-                        <div class="image-upload-zone" onclick="document.getElementById('editFileInput').click()">
-                            <input type="file" name="file" id="editFileInput" class="upload-input" accept="image/*" multiple>
-                            <div class="upload-icon"><i class="fa-solid fa-cloud"></i></div>
-                            <div class="upload-text">Click to upload new images</div>
-                            <div class="upload-hint">PNG, JPG, GIF, WEBP</div>
+                        <div id="editVideoPreviewContainer"></div>
+                        <div class="image-upload-zone" id="editMediaUploadZone" onclick="document.getElementById('editFileInput').click()">
+                            <input type="file" name="file" id="editFileInput" class="upload-input" accept="image/*,video/mp4,video/quicktime,video/webm,video/x-msvideo" multiple>
+                            <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                            <div class="upload-text">Click to upload photos or a video</div>
+                            <div class="upload-hint">PNG, JPG, GIF, WEBP · MP4, MOV, WEBM</div>
                         </div>
+                        <input type="hidden" name="removeVideo" id="editRemoveVideo" value="0">
                     </div>
 
                     <div class="form-row">
@@ -278,9 +300,15 @@
                             <label>Property Title *</label>
                             <input type="text" name="title" id="editTitle" required placeholder="e.g., Flats or Duplex">
                         </div>
+                    </div>
+                    <div class="form-row">
                         <div class="form-group">
                             <label>Price (₦) *</label>
                             <input type="text" name="price" id="editPrice" required placeholder="500000">
+                        </div>
+                        <div class="form-group">
+                            <label>Last / Floor Price (₦) <span style="color:#888;font-size:11px;font-weight:400;">(private — for AI negotiation only)</span></label>
+                            <input type="text" name="lastPrice" id="editLastPrice" inputmode="numeric" placeholder="e.g. 1,200,000">
                         </div>
                     </div>
 
@@ -334,6 +362,16 @@
                             </button>
                         </div>
                         <textarea name="description" id="editDescription" rows="3" placeholder="Describe the property..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Inspection Time <span style="color:#888;font-size:11px;font-weight:400;">(when can buyers/tenants view?)</span></label>
+                        <input type="text" name="inspectionTime" id="editInspectionTime" placeholder="e.g. Mon–Fri 9am–5pm, or weekends by appointment">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Negotiation Note <span style="color:#888;font-size:11px;font-weight:400;">(private — guides Fred's price discussions)</span></label>
+                        <input type="text" name="negotiationNote" id="editNegotiationNote" placeholder="e.g. Price is firm, Can reduce slightly, Call agent for best offer">
                     </div>
 
                     <div class="form-group">
@@ -401,6 +439,7 @@
         </div>
     </section>
       <!-- Share profile -->
+       <span class="agent-boost-badge" id="agent-boost-badge" style="display:none;"></span>
         <div class="floating-share-bar" id="shareBar">
             <span class="share-label">Share Profile Link</span>
             <button class="share-btn" onclick="copyProfileLink()" title="Copy Profile Link">

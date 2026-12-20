@@ -39,7 +39,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Check if the agent has boosted their account or an individual listing
+<<<<<<< HEAD
             const isBoosted = !!(data.agent.boosted || data.agent.isBoosted || data.agent.boost);
+=======
+            const isBoosted = !!(data.agent.boostAccount);
+
+            // Show boost badge in the profile header if active
+            const boostBadgeEl = document.getElementById('agent-boost-badge');
+            if (boostBadgeEl) {
+                if (data.agent.boostAccount && data.agent.boostPlan) {
+                    const isPremium = data.agent.boostPlan === 'profile_premium';
+                    const expiry = data.agent.boostAccountExpiry
+                        ? new Date(data.agent.boostAccountExpiry).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                        : '';
+                    boostBadgeEl.innerHTML = isPremium
+                        ? `<i class="fa-solid fa-crown"></i> Premium until ${expiry}`
+                        : `<i class="fa-solid fa-rocket"></i> Featured until ${expiry}`;
+                    boostBadgeEl.style.display = 'inline-flex';
+                } else {
+                    boostBadgeEl.style.display = 'none';
+                }
+            }
+
+            // Show Partner nav link if the agent has a partnership badge
+            if (data.agent.partnerBadge) {
+                const pLink = document.getElementById('partner-nav-link');
+                const pLinkMobile = document.getElementById('partner-nav-link-mobile');
+                if (pLink) pLink.style.display = '';
+                if (pLinkMobile) pLinkMobile.style.display = '';
+            }
+>>>>>>> e6cfcdf (Update agent-loged files)
 
             // Dynamically populate notifications based on agent's real-time state
             initializeNotifications(isVerified, isBoosted);
@@ -142,6 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetForm() {
         if (propertyForm) propertyForm.reset();
         selectedImages = [];
+<<<<<<< HEAD
+=======
+        selectedVideo = null;
+        const videoContainer = document.getElementById('videoPreviewContainer');
+        if (videoContainer) videoContainer.innerHTML = '';
+        if (videoInput) videoInput.value = '';
+>>>>>>> e6cfcdf (Update agent-loged files)
         // clear pinned coordinates
         const latInput = document.getElementById('propLatitude');
         const lngInput = document.getElementById('propLongitude');
@@ -188,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (input) input.value = Array.from(selectedFeatures).join(',');
     }
 
+<<<<<<< HEAD
     // ── Image Upload & Drag-Drop ──────────────────────────
     const propertyForm = document.getElementById('propertyForm');
 
@@ -213,6 +250,165 @@ document.addEventListener('DOMContentLoaded', () => {
     const newPostDropZone = document.querySelector('#propertyForm .image-upload-zone');
     const editPostDropZone = document.querySelector('#editPropertyForm .image-upload-zone');
     const editFileInput = document.getElementById('editFileInput');
+=======
+    // ── Combined media upload (images + video in one input) ──────────────
+    const imageInput = document.getElementById('fileInput');
+    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+    
+    let selectedImages = [];
+
+    // Separate video state — still submitted as field name "video"
+    const videoInput   = document.createElement('input');
+    videoInput.type    = 'file';
+    videoInput.name    = 'video';
+    videoInput.id      = 'videoInput';
+    videoInput.accept  = 'video/mp4,video/quicktime,video/webm,video/x-msvideo';
+    videoInput.style.display = 'none';
+    document.body.appendChild(videoInput);
+    let selectedVideo      = null;
+    let _videoCompressing  = false;  // true while browser-side compression is running
+
+    if (imageInput) {
+        imageInput.addEventListener('click', (e) => e.stopPropagation());
+        imageInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            const imageFiles = files.filter(f => f.type.startsWith('image/'));
+            const videoFiles = files.filter(f => f.type.startsWith('video/'));
+
+            // Handle images
+            if (imageFiles.length) handleFiles(imageFiles, false);
+
+            // Handle video — compress before storing
+            if (videoFiles.length) {
+                const file = videoFiles[0];
+                if (file.size > 400 * 1024 * 1024) {
+                    alertBox.error('File Too Large', 'Video must be under 400 MB');
+                    return;
+                }
+                // Show compression status in preview area
+                const container = document.getElementById('videoPreviewContainer');
+                if (container) container.innerHTML = `<div style="padding:14px;color:#0d7068;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-spinner fa-spin"></i> Compressing video…</div>`;
+
+                _videoCompressing = true;
+                compressVideoForUpload(file).then(compressed => {
+                    selectedVideo = compressed;
+                    _videoCompressing = false;
+                    const sizeMB = (compressed.size / 1024 / 1024).toFixed(1);
+                    console.log(`[Video] Compressed to ${sizeMB} MB`);
+                    renderVideoPreview(compressed);
+                }).catch(() => {
+                    // Compression failed — use original
+                    selectedVideo = file;
+                    _videoCompressing = false;
+                    renderVideoPreview(file);
+                });
+            }
+
+            // Reset input so the same file can be re-selected
+            e.target.value = '';
+        });
+    }
+
+    /**
+     * Client-side video compression using MediaRecorder.
+     * Plays the video into a hidden canvas at reduced resolution,
+     * captures frames via MediaRecorder at a lower bitrate, and
+     * returns a compressed Blob/File.
+     * Falls back to the original file if the browser doesn't support it.
+     */
+    function compressVideoForUpload(file, targetBitrateMbps = 1.5) {
+        return new Promise((resolve, reject) => {
+            // Check browser support
+            if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+                return resolve(file); // fallback: original
+            }
+
+            const video = document.createElement('video');
+            video.muted  = true;
+            video.playsInline = true;
+            video.src    = URL.createObjectURL(file);
+
+            video.onloadedmetadata = () => {
+                // Target max 720p
+                const maxW = 1280, maxH = 720;
+                const scale = Math.min(1, maxW / video.videoWidth, maxH / video.videoHeight);
+                const w = Math.round(video.videoWidth  * scale);
+                const h = Math.round(video.videoHeight * scale);
+
+                const canvas  = document.createElement('canvas');
+                canvas.width  = w;
+                canvas.height = h;
+                const ctx     = canvas.getContext('2d');
+
+                // Determine best supported codec
+                const mimeTypes = [
+                    'video/webm;codecs=vp9',
+                    'video/webm;codecs=vp8',
+                    'video/webm',
+                    'video/mp4',
+                ];
+                const mimeType = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+
+                const stream   = canvas.captureStream(30);
+                const recorder = new MediaRecorder(stream, {
+                    mimeType,
+                    videoBitsPerSecond: targetBitrateMbps * 1_000_000,
+                });
+
+                const chunks = [];
+                recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = () => {
+                    URL.revokeObjectURL(video.src);
+                    const blob = new Blob(chunks, { type: mimeType });
+                    // Only use compressed if actually smaller
+                    const result = blob.size < file.size ? blob : file;
+                    const ext    = mimeType.includes('mp4') ? '.mp4' : '.webm';
+                    resolve(new File([result], file.name.replace(/\.[^.]+$/, ext), { type: mimeType }));
+                };
+                recorder.onerror = () => resolve(file); // fallback
+
+                // Draw video frames onto canvas
+                const drawFrame = () => {
+                    if (video.paused || video.ended) {
+                        recorder.stop();
+                        return;
+                    }
+                    ctx.drawImage(video, 0, 0, w, h);
+                    requestAnimationFrame(drawFrame);
+                };
+
+                recorder.start(100); // collect in 100ms chunks
+                video.play().then(() => {
+                    drawFrame();
+                    // Safety timeout: stop at video duration + 2s
+                    setTimeout(() => {
+                        if (recorder.state === 'recording') recorder.stop();
+                    }, (video.duration + 2) * 1000);
+                }).catch(() => { recorder.stop(); resolve(file); });
+            };
+
+            video.onerror = () => resolve(file); // fallback
+        });
+    }
+
+    function renderVideoPreview(file) {
+        const container = document.getElementById('videoPreviewContainer');
+        if (!container) return;
+        const url = URL.createObjectURL(file);
+        container.innerHTML = `
+            <div class="preview-item" style="position:relative;display:block;width:100%;margin:6px 0;">
+                <video src="${url}" controls style="width:100%;max-height:240px;border-radius:8px;display:block;"></video>
+                <button type="button" class="remove-preview" onclick="removeVideo()" style="position:absolute;top:4px;right:4px;">×</button>
+            </div>`;
+    }
+
+    window.removeVideo = function () {
+        selectedVideo = null;
+        const container = document.getElementById('videoPreviewContainer');
+        if (container) container.innerHTML = '';
+        if (videoInput) videoInput.value = '';
+    };
+>>>>>>> e6cfcdf (Update agent-loged files)
 
     function preventDefaults(e) {
         e.preventDefault();
@@ -237,8 +433,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const newFiles = [];
 
         for (const file of Array.from(files)) {
+<<<<<<< HEAD
             if (!file.type.startsWith('image/')) {
                 alertBox.error('Invalid File', `${file.name} is not an image file`);
+=======
+            // Skip videos — they are handled by the video path, not here
+            if (file.type.startsWith('video/')) continue;
+
+            if (!file.type.startsWith('image/')) {
+                alertBox.error('Invalid File', `${file.name} is not a supported image file`);
+>>>>>>> e6cfcdf (Update agent-loged files)
                 continue;
             }
 
@@ -276,6 +480,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+<<<<<<< HEAD
+=======
+    // Initialize drag and drop on the unified zone and edit zone
+    const newPostDropZone = document.getElementById('mediaUploadZone');
+    const editPostDropZone = document.querySelector('#editPropertyForm .image-upload-zone');
+    const editFileInput = document.getElementById('editFileInput');
+
+    // Live price formatter for post form
+    const propertyForm = document.getElementById('propertyForm');
+    const postPriceInput = document.getElementById('postPrice')
+        || (propertyForm && propertyForm.querySelector('[name="price"]'));
+    if (postPriceInput) {
+        postPriceInput.addEventListener('input', function () {
+            const raw = this.value.replace(/[^0-9]/g, '');
+            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
+            const len = this.value.length;
+            this.setSelectionRange(len, len);
+        });
+    }
+
+    // Live formatter for last price field (post form)
+    const postLastPriceInput = document.getElementById('postLastPrice');
+    if (postLastPriceInput) {
+        postLastPriceInput.addEventListener('input', function () {
+            const raw = this.value.replace(/[^0-9]/g, '');
+            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
+            const len = this.value.length;
+            this.setSelectionRange(len, len);
+        });
+    }
+
+>>>>>>> e6cfcdf (Update agent-loged files)
     // Configure drag action stylings and callback execution
     function setupDragAndDrop(dropZone, isEdit) {
         if (!dropZone) return;
@@ -299,8 +535,62 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         dropZone.addEventListener('drop', (e) => {
+<<<<<<< HEAD
             if (e.dataTransfer && e.dataTransfer.files) {
                 handleFiles(e.dataTransfer.files, isEdit);
+=======
+            if (!e.dataTransfer?.files) return;
+            const files = Array.from(e.dataTransfer.files);
+
+            if (!isEdit) {
+                // Route videos separately, images to handleFiles
+                const imageFiles = files.filter(f => f.type.startsWith('image/'));
+                const videoFiles = files.filter(f => f.type.startsWith('video/'));
+                if (imageFiles.length) handleFiles(imageFiles, false);
+                if (videoFiles.length) {
+                    const file = videoFiles[0];
+                    if (file.size > 400 * 1024 * 1024) {
+                        alertBox.error('File Too Large', 'Video must be under 400 MB');
+                        return;
+                    }
+                    const container = document.getElementById('videoPreviewContainer');
+                    if (container) container.innerHTML = `<div style="padding:14px;color:#0d7068;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-spinner fa-spin"></i> Compressing video…</div>`;
+                    compressVideoForUpload(file).then(compressed => {
+                        selectedVideo = compressed;
+                        renderVideoPreview(compressed);
+                    }).catch(() => {
+                        selectedVideo = file;
+                        renderVideoPreview(file);
+                    });
+                }
+            } else {
+                // Edit zone — same split: images to handleFiles, video to edit video state
+                const imageFiles = files.filter(f => f.type.startsWith('image/'));
+                const videoFiles = files.filter(f => f.type.startsWith('video/'));
+                if (imageFiles.length) handleFiles(imageFiles, true);
+                if (videoFiles.length) {
+                    const file = videoFiles[0];
+                    if (file.size > 400 * 1024 * 1024) {
+                        alertBox.error('File Too Large', 'Video must be under 400 MB');
+                        return;
+                    }
+                    const container = document.getElementById('editVideoPreviewContainer');
+                    if (container) container.innerHTML = `<div style="padding:10px;display:flex;align-items:center;gap:8px;color:var(--accent-teal,#66eae3);"><i class="fa-solid fa-spinner fa-spin"></i> Compressing video…</div>`;
+                    compressVideoForUpload(file).then(compressed => {
+                        editSelectedVideo = compressed;
+                        editExistingVideo = null;
+                        const removeFlag = document.getElementById('editRemoveVideo');
+                        if (removeFlag) removeFlag.value = '0';
+                        renderEditVideoPreview();
+                    }).catch(() => {
+                        editSelectedVideo = file;
+                        editExistingVideo = null;
+                        const removeFlag = document.getElementById('editRemoveVideo');
+                        if (removeFlag) removeFlag.value = '0';
+                        renderEditVideoPreview();
+                    });
+                }
+>>>>>>> e6cfcdf (Update agent-loged files)
             }
         });
     }
@@ -309,6 +599,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupDragAndDrop(newPostDropZone, false);
     setupDragAndDrop(editPostDropZone, true);
 
+<<<<<<< HEAD
     // Stop click events bubbling up from input elements to parent divs to prevent recursive click loops
     if (imageInput) {
         imageInput.addEventListener('click', (e) => e.stopPropagation());
@@ -318,6 +609,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (editFileInput) {
         editFileInput.addEventListener('click', (e) => e.stopPropagation());
         editFileInput.addEventListener('change', (e) => handleFiles(e.target.files, true));
+=======
+    // Stop click events on edit input from bubbling
+    if (editFileInput) {
+        editFileInput.addEventListener('click', (e) => e.stopPropagation());
+        // NOTE: the full change handler (splitting images + video) is registered
+        // further down in the edit video wiring block — do NOT add another one here
+>>>>>>> e6cfcdf (Update agent-loged files)
     }
 
     function updateImagePreview() {
@@ -400,12 +698,27 @@ window.submitProperty = async function () {
     // Stop execution early if already currently in a loading state
     if (submitBtn.disabled) return;
 
+<<<<<<< HEAD
     const spinner = submitBtn.querySelector('.spinner');
     const btnText = submitBtn.querySelector('.btn-text');
 
     // 1. Image validation check using your custom alertBox UI file
     if (!selectedImages || selectedImages.length === 0) {
         alertBox.warning('No Images', 'Please upload at least one image');
+=======
+    // If video is still compressing, wait — don't submit yet
+    if (_videoCompressing) {
+        alertBox.warning('Please Wait', 'Video is still compressing. Please wait a moment and try again.');
+        return;
+    }
+
+    const spinner = submitBtn.querySelector('.spinner');
+    const btnText = submitBtn.querySelector('.btn-text');
+
+    // 1. Media validation — require at least one image OR a video
+    if ((!selectedImages || selectedImages.length === 0) && !selectedVideo) {
+        alertBox.warning('No Media', 'Please upload at least one image or a video');
+>>>>>>> e6cfcdf (Update agent-loged files)
         return;
     }
 
@@ -530,15 +843,36 @@ window.submitProperty = async function () {
     // Ensure the values are manually assigned to formData just in case names mismatch in HTML
     formData.set('latitude', finalLat);
     formData.set('longitude', finalLng);
+<<<<<<< HEAD
     
     formData.delete('file'); // Strip empty file input defaults
     selectedImages.forEach(file => formData.append('file', file)); 
+=======
+
+    // Strip comma formatting from lastPrice before sending
+    const lastPriceRaw = currentForm.querySelector('[name="lastPrice"]');
+    if (lastPriceRaw && lastPriceRaw.value) {
+        formData.set('lastPrice', lastPriceRaw.value.replace(/[^0-9]/g, ''));
+    }
+    
+    formData.delete('file'); // Strip empty file input defaults
+    selectedImages.forEach(file => formData.append('file', file));
+
+    // Append video if selected
+    formData.delete('video');
+    if (selectedVideo) {
+        // Ensure we always have a valid filename — Blob may not have .name
+        const videoFilename = selectedVideo.name || `video_${Date.now()}.mp4`;
+        formData.append('video', selectedVideo, videoFilename);
+    }
+>>>>>>> e6cfcdf (Update agent-loged files)
 
     try {
         const response = await fetch('/api/agent/post', { 
             method: 'POST', 
             body: formData 
         });
+<<<<<<< HEAD
         const data = await response.json();
 
         if (response.ok && data.success) {
@@ -547,6 +881,27 @@ window.submitProperty = async function () {
                 if (latInput) latInput.value = '';
                 if (lngInput) lngInput.value = '';
                 
+=======
+
+        // Handle Nginx 413 (payload too large) before trying to parse JSON
+        if (response.status === 413) {
+            alertBox.error('File Too Large', 'Your files are too large for the server. Try reducing the number of images or video size.');
+            return;
+        }
+
+        let data;
+        try {
+            data = await response.json();
+        } catch (_) {
+            alertBox.error('Error', `Server returned an unexpected response (${response.status}). Check server logs.`);
+            return;
+        }
+
+        if (response.ok && data.success) {
+            alertBox.success('Success', 'Property posted successfully! make sure to click on Deal Close after sale', () => {
+                if (latInput) latInput.value = '';
+                if (lngInput) lngInput.value = '';
+>>>>>>> e6cfcdf (Update agent-loged files)
                 closeModal();
                 if (typeof loadProperties === 'function') {
                     loadProperties(true);
@@ -561,7 +916,17 @@ window.submitProperty = async function () {
         }
     } catch (error) {
         console.error('Submit API connection error:', error);
+<<<<<<< HEAD
         alertBox.error('Error', 'Error posting property. Please check your network connection.');
+=======
+        // Show the actual error message to help diagnose
+        const msg = error?.message || String(error);
+        if (msg.toLowerCase().includes('fetch') || msg.toLowerCase().includes('network') || msg.toLowerCase().includes('failed')) {
+            alertBox.error('Upload Failed', 'Could not reach the server. Check your internet connection and try again.');
+        } else {
+            alertBox.error('Error', msg || 'Error posting property. Please try again.');
+        }
+>>>>>>> e6cfcdf (Update agent-loged files)
     } finally {
         // 5. Ultimate Cleanup Lifecycle Reset
         submitBtn.disabled    = false;
@@ -581,6 +946,7 @@ async function getCoordinatesWithFallback(locationText) {
     if (!locationText) return null;
 
     try {
+<<<<<<< HEAD
         const searchText = `${locationText}, Enugu, Nigeria`;
         console.log('🌍 Geocoding:', searchText);
 
@@ -596,10 +962,28 @@ async function getCoordinatesWithFallback(locationText) {
         console.log('📦 Nominatim Results:', data);
 
         if (!data || !data.length) {
+=======
+        // Send the location exactly as typed — no hardcoded city appended.
+        // Nigeria is appended only as a country hint to narrow results.
+        const searchText = locationText.toLowerCase().includes('nigeria')
+            ? locationText
+            : `${locationText}, Nigeria`;
+        console.log('🌍 Geocoding:', searchText);
+
+        // Use the server-side proxy to avoid CORS/User-Agent issues on mobile
+        const url = `/api/geocode?location=${encodeURIComponent(searchText)}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+        console.log('📦 Geocode result:', data);
+
+        if (!data || !data.success || !data.lat || !data.lng) {
+>>>>>>> e6cfcdf (Update agent-loged files)
             console.warn('❌ No location results returned');
             return null;
         }
 
+<<<<<<< HEAD
         const first = data[0];
         const displayName = (first.display_name || '').toLowerCase();
 
@@ -643,6 +1027,12 @@ async function getCoordinatesWithFallback(locationText) {
 
     } catch (error) {
         console.error('❌ Nominatim API connection error:', error);
+=======
+        return { lat: data.lat, lon: data.lng };
+
+    } catch (error) {
+        console.error('❌ Geocode API error:', error);
+>>>>>>> e6cfcdf (Update agent-loged files)
         return null;
     }
 }
@@ -863,10 +1253,21 @@ window.toggleDeal = async function(id, isClosed) {
         blockWrapper.style.cssText = 'display: contents;'; 
         blockWrapper.setAttribute('data-status', 'active');
 
+<<<<<<< HEAD
         // Compile HTML strings 
         let cardsHTML = '';
         propertyArray.forEach(p => {
             cardsHTML += propertyCard(p);
+=======
+        // Compile HTML strings
+        let cardsHTML = '';
+        propertyArray.forEach(p => {
+            try {
+                cardsHTML += propertyCard(p);
+            } catch (e) {
+                console.error('[propertyCard] render error for', p._id, e);
+            }
+>>>>>>> e6cfcdf (Update agent-loged files)
         });
         blockWrapper.innerHTML = cardsHTML;
 
@@ -903,7 +1304,15 @@ window.toggleDeal = async function(id, isClosed) {
                     if (blockContainer.getAttribute('data-status') !== 'active') {
                         let innerCardsHTML = '';
                         propertiesList.forEach(p => {
+<<<<<<< HEAD
                             innerCardsHTML += propertyCard(p);
+=======
+                            try {
+                                innerCardsHTML += propertyCard(p);
+                            } catch (e) {
+                                console.error('[propertyCard] re-render error for', p._id, e);
+                            }
+>>>>>>> e6cfcdf (Update agent-loged files)
                         });
                         blockContainer.innerHTML = innerCardsHTML;
                         blockContainer.setAttribute('data-status', 'active');
@@ -941,6 +1350,7 @@ window.toggleDeal = async function(id, isClosed) {
     });
 
 function propertyCard(p) {
+<<<<<<< HEAD
         const imgSrc = p.imageNames && p.imageNames.length
             ? `/agent-loged/upload-property/${p.imageNames[0]}`
             : 'profile.png';
@@ -949,13 +1359,55 @@ function propertyCard(p) {
         const isLand = (p.type || '').toLowerCase() === 'land';
         const isVerified = (p.stand || '').toLowerCase() === 'verified agent';
         const isClosed = p.isClosed === true; 
+=======
+        const hasImages  = p.imageNames && p.imageNames.length > 0;
+
+        // Build the correct image src — handle three cases:
+        // 1. Full path already (e.g. /image/IMG_7296.JPG from scraper)
+        // 2. Just a filename → prepend upload dir
+        // 3. No images → no src (video will take over or placeholder)
+        function _resolveImgSrc(name) {
+            if (!name) return null;
+            if (name.startsWith('/') || name.startsWith('http')) return name;
+            return `/agent-loged/upload-property/${encodeURIComponent(name)}`;
+        }
+
+        const imgSrc   = hasImages ? _resolveImgSrc(p.imageNames[0]) : null;
+        const videoSrc = p.videoName
+            ? `/agent-loged/upload-property/${encodeURIComponent(p.videoName)}`
+            : null;
+        const isVideoThumb = !!videoSrc;
+        const price      = Number(p.price).toLocaleString();
+        const date       = new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const isLand     = (p.type || '').toLowerCase() === 'land';
+        const isVerified = (p.stand || '').toLowerCase() === 'verified agent';
+        const isClosed   = p.isClosed === true;
+        const filterStyle = isClosed ? 'filter: grayscale(80%) opacity(0.65);' : '';
+
+        // Video thumbnail with play overlay, or plain image, or placeholder
+        const mediaSrc = isVideoThumb ? videoSrc : imgSrc;
+        let mediaHtml;
+        if (isVideoThumb) {
+            mediaHtml = `<video src="${mediaSrc}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;${filterStyle}" onloadedmetadata="this.currentTime=0.1"></video><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.5);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;pointer-events:none;"><i class="fa-solid fa-play" style="color:#fff;font-size:14px;margin-left:3px;"></i></span>`;
+        } else if (imgSrc) {
+            mediaHtml = `<img src="${imgSrc}" alt="${p.type || 'Property'}" loading="lazy" style="${filterStyle}">`;
+        } else {
+            mediaHtml = `<div style="width:100%;height:100%;background:#e8f5f4;display:flex;align-items:center;justify-content:center;${filterStyle}"><i class="fa-solid fa-house" style="font-size:2rem;color:#0d7068;opacity:0.4;"></i></div>`;
+        } 
+>>>>>>> e6cfcdf (Update agent-loged files)
 
         // Explicitly forces opacity and transform values inline to bypass legacy stylesheet classes cleanly
         return `
             <div class="property-card" id="card-${p._id}" data-property="${encodeURIComponent(JSON.stringify(p))}" style="opacity: 1 !important; transform: none !important; visibility: visible !important;">
+<<<<<<< HEAD
                 <div class="card-image">
                     <!-- Apply visual transparency filter when a property is closed -->
                     <img src="${imgSrc}" alt="${p.type || 'Property'}" loading="lazy" style="${isClosed ? 'filter: grayscale(80%) opacity(0.65);' : ''}">
+=======
+                <div class="card-image" style="position:relative;overflow:hidden;">
+                    <!-- Apply visual transparency filter when a property is closed -->
+                    ${mediaHtml}
+>>>>>>> e6cfcdf (Update agent-loged files)
                     <span class="card-type-badge">${p.type || 'Property'}${p.title ? ', ' + p.title : ''}</span>
                     ${p.category ? `<span class="card-category-badge ${p.category}">${p.category === 'shortlet' ? 'Short-let' : p.category === 'rent' ? 'For Rent' : 'For Sale'}</span>` : ''}
                     ${isVerified ? `<span class="card-verified-badge"><i class="fa-solid fa-circle-check"></i></span>` : ''}
@@ -1088,6 +1540,88 @@ function propertyCard(p) {
     let editSelectedFeatures = new Set();
     let currentEditId     = null;
 
+<<<<<<< HEAD
+=======
+    // ── Edit modal video state ─────────────────────────────────────────────
+    let editSelectedVideo   = null;   // new File/Blob picked by the agent
+    let editExistingVideo   = null;   // filename already saved on the server
+    let _editVideoCompressing = false;
+
+    function renderEditVideoPreview() {
+        const container = document.getElementById('editVideoPreviewContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (editSelectedVideo) {
+            const url = URL.createObjectURL(editSelectedVideo);
+            container.innerHTML = `
+                <div class="preview-item" style="position:relative;display:block;width:100%;margin:6px 0;">
+                    <video src="${url}" controls style="width:100%;max-height:200px;border-radius:8px;display:block;"></video>
+                    <button type="button" class="remove-preview" onclick="removeEditVideo()" style="position:absolute;top:4px;right:4px;">×</button>
+                </div>`;
+        } else if (editExistingVideo) {
+            container.innerHTML = `
+                <div class="preview-item" style="position:relative;display:block;width:100%;margin:6px 0;">
+                    <video src="/agent-loged/upload-property/${encodeURIComponent(editExistingVideo)}" controls style="width:100%;max-height:200px;border-radius:8px;display:block;"></video>
+                    <button type="button" class="remove-preview" onclick="removeEditVideo()" style="position:absolute;top:4px;right:4px;">×</button>
+                </div>`;
+        }
+    }
+
+    window.removeEditVideo = function() {
+        editSelectedVideo = null;
+        editExistingVideo = null;
+        const inp = document.getElementById('editFileInput');
+        if (inp) inp.value = '';
+        const removeFlag = document.getElementById('editRemoveVideo');
+        if (removeFlag) removeFlag.value = '1';
+        renderEditVideoPreview();
+    };
+
+    // Wire up the edit combined media file input (images + video in one zone)
+    // NOTE: editFileInput is already declared above — no re-declaration needed
+    if (editFileInput) {
+        editFileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            const imageFiles = files.filter(f => f.type.startsWith('image/'));
+            const videoFiles = files.filter(f => f.type.startsWith('video/'));
+
+            // Handle images via existing edit image handler
+            if (imageFiles.length) handleFiles(imageFiles, true);
+
+            // Handle video — same compression path as new-post
+            if (videoFiles.length) {
+                const file = videoFiles[0];
+                if (file.size > 400 * 1024 * 1024) {
+                    alertBox.error('File Too Large', 'Video must be under 400 MB');
+                    return;
+                }
+                const container = document.getElementById('editVideoPreviewContainer');
+                if (container) container.innerHTML = `<div style="padding:10px;display:flex;align-items:center;gap:8px;color:var(--accent-teal,#66eae3);"><i class="fa-solid fa-spinner fa-spin"></i> Compressing video…</div>`;
+                _editVideoCompressing = true;
+                compressVideoForUpload(file).then(compressed => {
+                    editSelectedVideo = compressed;
+                    editExistingVideo = null;
+                    _editVideoCompressing = false;
+                    const removeFlag = document.getElementById('editRemoveVideo');
+                    if (removeFlag) removeFlag.value = '0';
+                    renderEditVideoPreview();
+                }).catch(() => {
+                    editSelectedVideo = file;
+                    editExistingVideo = null;
+                    _editVideoCompressing = false;
+                    const removeFlag = document.getElementById('editRemoveVideo');
+                    if (removeFlag) removeFlag.value = '0';
+                    renderEditVideoPreview();
+                });
+            }
+
+            // Reset input so the same file can be re-picked if needed
+            e.target.value = '';
+        });
+    }
+
+>>>>>>> e6cfcdf (Update agent-loged files)
     function handleEditTypeChange() {
         const isLand = editTypeSelect.value === 'land';
         editGroupBeds.style.display  = isLand ? 'none' : '';
@@ -1114,6 +1648,20 @@ function propertyCard(p) {
         });
     }
 
+<<<<<<< HEAD
+=======
+    // Live formatter for last price field (edit form)
+    const editLastPriceInput = document.getElementById('editLastPrice');
+    if (editLastPriceInput) {
+        editLastPriceInput.addEventListener('input', function () {
+            const raw = this.value.replace(/[^0-9]/g, '');
+            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
+            const len = this.value.length;
+            this.setSelectionRange(len, len);
+        });
+    }
+
+>>>>>>> e6cfcdf (Update agent-loged files)
     function initEditFeatures(existing) {
         const list = Array.isArray(existing)
             ? existing
@@ -1207,21 +1755,51 @@ function propertyCard(p) {
         document.getElementById('editTitle').value       = p.title       || '';
         // Show price formatted with commas for readability (e.g. 1,000,000)
         document.getElementById('editPrice').value       = p.price ? Number(p.price).toLocaleString('en-NG') : '';
+<<<<<<< HEAD
+=======
+        // Pre-fill last price if set
+        const editLastPriceEl = document.getElementById('editLastPrice');
+        if (editLastPriceEl) editLastPriceEl.value = p.lastPrice ? Number(p.lastPrice).toLocaleString('en-NG') : '';
+>>>>>>> e6cfcdf (Update agent-loged files)
         document.getElementById('editLocation').value    = p.location    || '';
         document.getElementById('editBeds').value        = p.beds        || '';
         document.getElementById('editBaths').value       = p.baths       || '';
         document.getElementById('editArea').value        = p.area        || '';
         document.getElementById('editDescription').value = p.description || '';
+<<<<<<< HEAD
         
         // Populate hidden layout map input fields if they exist in your edit form schema
         if (document.getElementById('editLat')) document.getElementById('editLat').value = p.lat || '';
         if (document.getElementById('editLng')) document.getElementById('editLng').value = p.lng || '';
+=======
+        // Pre-fill inspection time and negotiation note
+        const editInspEl = document.getElementById('editInspectionTime');
+        if (editInspEl) editInspEl.value = p.inspectionTime || '';
+        const editNegEl = document.getElementById('editNegotiationNote');
+        if (editNegEl) editNegEl.value = p.negotiationNote || '';
+        
+        // Populate hidden layout map input fields if they exist in your edit form schema
+        if (document.getElementById('editLat')) document.getElementById('editLat').value = p.latitude || p.lat || '';
+        if (document.getElementById('editLng')) document.getElementById('editLng').value = p.longitude || p.lng || '';
+>>>>>>> e6cfcdf (Update agent-loged files)
         
         editTypeSelect.value = (p.type || 'house').toLowerCase();
         handleEditTypeChange();
         initEditFeatures(p.features);
         updateEditPreview();
 
+<<<<<<< HEAD
+=======
+        // Pre-populate existing video
+        editSelectedVideo = null;
+        editExistingVideo = p.videoName || null;
+        const removeFlag = document.getElementById('editRemoveVideo');
+        if (removeFlag) removeFlag.value = '0';
+        const editVidInput = document.getElementById('editFileInput');
+        if (editVidInput) editVidInput.value = '';
+        renderEditVideoPreview();
+
+>>>>>>> e6cfcdf (Update agent-loged files)
         document.getElementById('editModalOverlay').classList.add('active');
         document.body.style.overflow = 'hidden';
     }
@@ -1229,9 +1807,17 @@ function propertyCard(p) {
     window.closeEditModal = function() {
         document.getElementById('editModalOverlay').classList.remove('active');
         document.body.style.overflow = 'auto';
+<<<<<<< HEAD
         currentEditId  = null;
         editImages     = [];
         existingImages = [];
+=======
+        currentEditId     = null;
+        editImages        = [];
+        existingImages    = [];
+        editSelectedVideo = null;
+        editExistingVideo = null;
+>>>>>>> e6cfcdf (Update agent-loged files)
     };
 
     window.submitEdit = async function() {
@@ -1239,8 +1825,13 @@ function propertyCard(p) {
         const spinner = btn.querySelector('.spinner');
         const btnText = btn.querySelector('.btn-text');
 
+<<<<<<< HEAD
         if (editImages.length === 0 && existingImages.length === 0) { 
             alertBox.warning('No Images', 'Please keep or upload at least one image'); 
+=======
+        if (editImages.length === 0 && existingImages.length === 0 && !editSelectedVideo && !editExistingVideo) { 
+            alertBox.warning('No Media', 'Please keep or upload at least one image or a video'); 
+>>>>>>> e6cfcdf (Update agent-loged files)
             return; 
         }
 
@@ -1306,6 +1897,21 @@ function propertyCard(p) {
         existingImages.forEach(image => formData.append('keepImages', image));
         editImages.forEach(file => formData.append('file', file));
 
+<<<<<<< HEAD
+=======
+        // Strip comma formatting from lastPrice
+        const editLastPriceEl2 = document.getElementById('editLastPrice');
+        if (editLastPriceEl2 && editLastPriceEl2.value) {
+            formData.set('lastPrice', editLastPriceEl2.value.replace(/[^0-9]/g, ''));
+        }
+
+        // Append new video if one was picked; removeVideo flag is already in the form
+        if (editSelectedVideo) {
+            const videoFilename = editSelectedVideo.name || `video_${Date.now()}.mp4`;
+            formData.append('video', editSelectedVideo, videoFilename);
+        }
+
+>>>>>>> e6cfcdf (Update agent-loged files)
         btn.disabled          = true;
         spinner.style.display = 'inline-block';
         btnText.style.display = 'inline';
@@ -1415,8 +2021,16 @@ window.closeMapPicker = function () {
         resultsEl.innerHTML = '<p style="font-size:0.8rem;color:#888;padding:4px;">Searching...</p>';
 
         try {
+<<<<<<< HEAD
             const res  = await fetch(
                 `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(input + ', Enugu, Nigeria')}&limit=5`,
+=======
+            const searchQuery = input.toLowerCase().includes('nigeria')
+                ? input
+                : `${input}, Nigeria`;
+            const res  = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5&countrycodes=ng`,
+>>>>>>> e6cfcdf (Update agent-loged files)
                 { headers: { 'User-Agent': 'EasyFind-Property-Marketplace' } }
             );
             const data = await res.json();
@@ -1679,7 +2293,11 @@ window.generateAIDescription = async function(mode) {
                 type: "alerts", 
                 message: isVerified 
                     ? "your account has been verified you can now post unlimited property and make sale faster with trust." 
+<<<<<<< HEAD
                     : "Action Required: Please verify your account to list properties worth above ₦1M.", 
+=======
+                    : "Action Required: Please verify your account to list properties worth above ₦1M and list onlimited properties.", 
+>>>>>>> e6cfcdf (Update agent-loged files)
                 unread: !isVerified,
                 url: isVerified ? null : "/agent-verification",
                 isDynamic: false

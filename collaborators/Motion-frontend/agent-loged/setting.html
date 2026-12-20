@@ -207,6 +207,10 @@
             }
         }
 
+        const current = document.getElementById('current-password');
+        current.value = ' ';
+        current.addEventListener('click', () =>{ current.value = null });
+
         async function changePassword() {
             const current = document.getElementById('current-password').value;
             const newPw   = document.getElementById('new-password').value;
