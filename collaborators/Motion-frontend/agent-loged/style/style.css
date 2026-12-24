@@ -188,17 +188,14 @@ header {
     
 }
 .hamburger.active .hand:nth-child(1) {
-  transform: rotate(45deg) translate(5px, 5px);
   background: rgb(255, 255, 255);
 }
 
 .hamburger.active .hand:nth-child(2) {
-    transition: opacity 0.3s;
-  opacity: 0;
+  background: rgb(255, 255, 255);
 }
 
 .hamburger.active .hand:nth-child(3) {
-  transform: rotate(-45deg) translate(5px, -5px);
    background: rgb(255, 255, 255);
 }
 
@@ -289,8 +286,6 @@ header {
     transform: translateY(-2px);
 }
 
-<<<<<<< HEAD
-=======
 /* Boost badge in header profile area */
 .agent-boost-badge {
     position: absolute;
@@ -313,7 +308,6 @@ header {
     font-size: 10px;
 }
 
->>>>>>> e6cfcdf (Update agent-loged files)
 .verify {
     position: absolute;
     top: 50%;
@@ -598,15 +592,6 @@ header {
     margin-bottom: 1rem;
 }
 
-<<<<<<< HEAD
-.preview-item {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid #e0e0e0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-=======
 /* Hide the grid container when it has no image children — prevents empty space */
 .upload-preview:empty {
     display: none;
@@ -643,7 +628,6 @@ header {
     position: absolute;
     top: 8px;
     right: 8px;
->>>>>>> e6cfcdf (Update agent-loged files)
 }
 
 .preview-item img {

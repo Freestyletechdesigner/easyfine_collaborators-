@@ -144,16 +144,9 @@
                             <label>Property Title *</label>
                             <input type="text" name="title" required placeholder="e.g., Flats or Duplex, etc">
                         </div>
-                    </div>
-
-                    <div class="form-row">
                         <div class="form-group">
                             <label>Price (₦) *</label>
                             <input type="text" name="price" id="postPrice" inputmode="numeric" required min="0" placeholder="e.g. 1,500,000">
-                        </div>
-                        <div class="form-group">
-                            <label>Last / Floor Price (₦) <span style="color:#888;font-size:11px;font-weight:400;">(private — for AI negotiation only)</span></label>
-                            <input type="text" name="lastPrice" id="postLastPrice" inputmode="numeric" placeholder="e.g. 1,200,000">
                         </div>
                     </div>
 
@@ -207,16 +200,6 @@
                             </button>
                         </div>
                         <textarea name="description" id="postDescription" rows="3" placeholder="Describe the unique features of this property..."></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Inspection Time <span style="color:#888;font-size:11px;font-weight:400;">(when can buyers/tenants view?)</span></label>
-                        <input type="text" name="inspectionTime" id="postInspectionTime" placeholder="e.g. Mon–Fri 9am–5pm, or weekends by appointment">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Negotiation Note <span style="color:#888;font-size:11px;font-weight:400;">(private — guides Fred's price discussions)</span></label>
-                        <input type="text" name="negotiationNote" id="postNegotiationNote" placeholder="e.g. Price is firm, Can reduce slightly, Call agent for best offer">
                     </div>
 
                     <div class="form-group">
@@ -300,15 +283,9 @@
                             <label>Property Title *</label>
                             <input type="text" name="title" id="editTitle" required placeholder="e.g., Flats or Duplex">
                         </div>
-                    </div>
-                    <div class="form-row">
                         <div class="form-group">
                             <label>Price (₦) *</label>
                             <input type="text" name="price" id="editPrice" required placeholder="500000">
-                        </div>
-                        <div class="form-group">
-                            <label>Last / Floor Price (₦) <span style="color:#888;font-size:11px;font-weight:400;">(private — for AI negotiation only)</span></label>
-                            <input type="text" name="lastPrice" id="editLastPrice" inputmode="numeric" placeholder="e.g. 1,200,000">
                         </div>
                     </div>
 
@@ -362,16 +339,6 @@
                             </button>
                         </div>
                         <textarea name="description" id="editDescription" rows="3" placeholder="Describe the property..."></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Inspection Time <span style="color:#888;font-size:11px;font-weight:400;">(when can buyers/tenants view?)</span></label>
-                        <input type="text" name="inspectionTime" id="editInspectionTime" placeholder="e.g. Mon–Fri 9am–5pm, or weekends by appointment">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Negotiation Note <span style="color:#888;font-size:11px;font-weight:400;">(private — guides Fred's price discussions)</span></label>
-                        <input type="text" name="negotiationNote" id="editNegotiationNote" placeholder="e.g. Price is firm, Can reduce slightly, Call agent for best offer">
                     </div>
 
                     <div class="form-group">
@@ -452,7 +419,7 @@
         <p>&copy; 2026 Easy Find. All rights reserved. | <a href="/terms" style="color: #005f66; text-decoration: none; font-weight: 600;">Terms of Service</a></p>
     </footer>
 
-    <script src="logic/alert-box.js"></script>
+    <script src="alert-box.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="logic/logic.js"></script>
 

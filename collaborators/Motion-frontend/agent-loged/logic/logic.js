@@ -39,9 +39,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Check if the agent has boosted their account or an individual listing
-<<<<<<< HEAD
-            const isBoosted = !!(data.agent.boosted || data.agent.isBoosted || data.agent.boost);
-=======
             const isBoosted = !!(data.agent.boostAccount);
 
             // Show boost badge in the profile header if active
@@ -68,7 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (pLink) pLink.style.display = '';
                 if (pLinkMobile) pLinkMobile.style.display = '';
             }
->>>>>>> e6cfcdf (Update agent-loged files)
 
             // Dynamically populate notifications based on agent's real-time state
             initializeNotifications(isVerified, isBoosted);
@@ -171,13 +167,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetForm() {
         if (propertyForm) propertyForm.reset();
         selectedImages = [];
-<<<<<<< HEAD
-=======
         selectedVideo = null;
         const videoContainer = document.getElementById('videoPreviewContainer');
         if (videoContainer) videoContainer.innerHTML = '';
         if (videoInput) videoInput.value = '';
->>>>>>> e6cfcdf (Update agent-loged files)
         // clear pinned coordinates
         const latInput = document.getElementById('propLatitude');
         const lngInput = document.getElementById('propLongitude');
@@ -224,33 +217,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (input) input.value = Array.from(selectedFeatures).join(',');
     }
 
-<<<<<<< HEAD
-    // ── Image Upload & Drag-Drop ──────────────────────────
-    const propertyForm = document.getElementById('propertyForm');
-
-    // Live price formatter for post form
-    const postPriceInput = document.getElementById('postPrice')
-        || (propertyForm && propertyForm.querySelector('[name="price"]'));
-    if (postPriceInput) {
-        postPriceInput.addEventListener('input', function () {
-            const raw = this.value.replace(/[^0-9]/g, '');
-            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
-            const len = this.value.length;
-            this.setSelectionRange(len, len);
-        });
-    }
-
-    const imageInput = document.getElementById('fileInput');
-    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
-    
-    // Explicit array declaration to prevent ReferenceErrors during execution
-    let selectedImages = [];
-
-    // Setup drag & drop targets
-    const newPostDropZone = document.querySelector('#propertyForm .image-upload-zone');
-    const editPostDropZone = document.querySelector('#editPropertyForm .image-upload-zone');
-    const editFileInput = document.getElementById('editFileInput');
-=======
     // ── Combined media upload (images + video in one input) ──────────────
     const imageInput = document.getElementById('fileInput');
     const imagePreviewContainer = document.getElementById('imagePreviewContainer');
@@ -408,7 +374,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (container) container.innerHTML = '';
         if (videoInput) videoInput.value = '';
     };
->>>>>>> e6cfcdf (Update agent-loged files)
 
     function preventDefaults(e) {
         e.preventDefault();
@@ -433,16 +398,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const newFiles = [];
 
         for (const file of Array.from(files)) {
-<<<<<<< HEAD
-            if (!file.type.startsWith('image/')) {
-                alertBox.error('Invalid File', `${file.name} is not an image file`);
-=======
             // Skip videos — they are handled by the video path, not here
             if (file.type.startsWith('video/')) continue;
 
             if (!file.type.startsWith('image/')) {
                 alertBox.error('Invalid File', `${file.name} is not a supported image file`);
->>>>>>> e6cfcdf (Update agent-loged files)
                 continue;
             }
 
@@ -480,8 +440,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-<<<<<<< HEAD
-=======
     // Initialize drag and drop on the unified zone and edit zone
     const newPostDropZone = document.getElementById('mediaUploadZone');
     const editPostDropZone = document.querySelector('#editPropertyForm .image-upload-zone');
@@ -500,18 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Live formatter for last price field (post form)
-    const postLastPriceInput = document.getElementById('postLastPrice');
-    if (postLastPriceInput) {
-        postLastPriceInput.addEventListener('input', function () {
-            const raw = this.value.replace(/[^0-9]/g, '');
-            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
-            const len = this.value.length;
-            this.setSelectionRange(len, len);
-        });
-    }
-
->>>>>>> e6cfcdf (Update agent-loged files)
     // Configure drag action stylings and callback execution
     function setupDragAndDrop(dropZone, isEdit) {
         if (!dropZone) return;
@@ -535,10 +481,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         dropZone.addEventListener('drop', (e) => {
-<<<<<<< HEAD
-            if (e.dataTransfer && e.dataTransfer.files) {
-                handleFiles(e.dataTransfer.files, isEdit);
-=======
             if (!e.dataTransfer?.files) return;
             const files = Array.from(e.dataTransfer.files);
 
@@ -590,7 +532,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         renderEditVideoPreview();
                     });
                 }
->>>>>>> e6cfcdf (Update agent-loged files)
             }
         });
     }
@@ -599,23 +540,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setupDragAndDrop(newPostDropZone, false);
     setupDragAndDrop(editPostDropZone, true);
 
-<<<<<<< HEAD
-    // Stop click events bubbling up from input elements to parent divs to prevent recursive click loops
-    if (imageInput) {
-        imageInput.addEventListener('click', (e) => e.stopPropagation());
-        imageInput.addEventListener('change', (e) => handleFiles(e.target.files, false));
-    }
-
-    if (editFileInput) {
-        editFileInput.addEventListener('click', (e) => e.stopPropagation());
-        editFileInput.addEventListener('change', (e) => handleFiles(e.target.files, true));
-=======
     // Stop click events on edit input from bubbling
     if (editFileInput) {
         editFileInput.addEventListener('click', (e) => e.stopPropagation());
         // NOTE: the full change handler (splitting images + video) is registered
         // further down in the edit video wiring block — do NOT add another one here
->>>>>>> e6cfcdf (Update agent-loged files)
     }
 
     function updateImagePreview() {
@@ -698,14 +627,6 @@ window.submitProperty = async function () {
     // Stop execution early if already currently in a loading state
     if (submitBtn.disabled) return;
 
-<<<<<<< HEAD
-    const spinner = submitBtn.querySelector('.spinner');
-    const btnText = submitBtn.querySelector('.btn-text');
-
-    // 1. Image validation check using your custom alertBox UI file
-    if (!selectedImages || selectedImages.length === 0) {
-        alertBox.warning('No Images', 'Please upload at least one image');
-=======
     // If video is still compressing, wait — don't submit yet
     if (_videoCompressing) {
         alertBox.warning('Please Wait', 'Video is still compressing. Please wait a moment and try again.');
@@ -718,7 +639,6 @@ window.submitProperty = async function () {
     // 1. Media validation — require at least one image OR a video
     if ((!selectedImages || selectedImages.length === 0) && !selectedVideo) {
         alertBox.warning('No Media', 'Please upload at least one image or a video');
->>>>>>> e6cfcdf (Update agent-loged files)
         return;
     }
 
@@ -843,17 +763,6 @@ window.submitProperty = async function () {
     // Ensure the values are manually assigned to formData just in case names mismatch in HTML
     formData.set('latitude', finalLat);
     formData.set('longitude', finalLng);
-<<<<<<< HEAD
-    
-    formData.delete('file'); // Strip empty file input defaults
-    selectedImages.forEach(file => formData.append('file', file)); 
-=======
-
-    // Strip comma formatting from lastPrice before sending
-    const lastPriceRaw = currentForm.querySelector('[name="lastPrice"]');
-    if (lastPriceRaw && lastPriceRaw.value) {
-        formData.set('lastPrice', lastPriceRaw.value.replace(/[^0-9]/g, ''));
-    }
     
     formData.delete('file'); // Strip empty file input defaults
     selectedImages.forEach(file => formData.append('file', file));
@@ -865,23 +774,12 @@ window.submitProperty = async function () {
         const videoFilename = selectedVideo.name || `video_${Date.now()}.mp4`;
         formData.append('video', selectedVideo, videoFilename);
     }
->>>>>>> e6cfcdf (Update agent-loged files)
 
     try {
         const response = await fetch('/api/agent/post', { 
             method: 'POST', 
             body: formData 
         });
-<<<<<<< HEAD
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            alertBox.success('Success', 'Property posted successfully! make sure to click on Deal Close after sale', () => {
-                // Clear out map coordinate inputs completely so the next listing is clean
-                if (latInput) latInput.value = '';
-                if (lngInput) lngInput.value = '';
-                
-=======
 
         // Handle Nginx 413 (payload too large) before trying to parse JSON
         if (response.status === 413) {
@@ -901,7 +799,6 @@ window.submitProperty = async function () {
             alertBox.success('Success', 'Property posted successfully! make sure to click on Deal Close after sale', () => {
                 if (latInput) latInput.value = '';
                 if (lngInput) lngInput.value = '';
->>>>>>> e6cfcdf (Update agent-loged files)
                 closeModal();
                 if (typeof loadProperties === 'function') {
                     loadProperties(true);
@@ -916,9 +813,6 @@ window.submitProperty = async function () {
         }
     } catch (error) {
         console.error('Submit API connection error:', error);
-<<<<<<< HEAD
-        alertBox.error('Error', 'Error posting property. Please check your network connection.');
-=======
         // Show the actual error message to help diagnose
         const msg = error?.message || String(error);
         if (msg.toLowerCase().includes('fetch') || msg.toLowerCase().includes('network') || msg.toLowerCase().includes('failed')) {
@@ -926,7 +820,6 @@ window.submitProperty = async function () {
         } else {
             alertBox.error('Error', msg || 'Error posting property. Please try again.');
         }
->>>>>>> e6cfcdf (Update agent-loged files)
     } finally {
         // 5. Ultimate Cleanup Lifecycle Reset
         submitBtn.disabled    = false;
@@ -946,23 +839,6 @@ async function getCoordinatesWithFallback(locationText) {
     if (!locationText) return null;
 
     try {
-<<<<<<< HEAD
-        const searchText = `${locationText}, Enugu, Nigeria`;
-        console.log('🌍 Geocoding:', searchText);
-
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchText)}&limit=5&addressdetails=1`;
-
-        const response = await fetch(url, {
-            headers: {
-                'Accept-Language': 'en'
-            }
-        });
-
-        const data = await response.json();
-        console.log('📦 Nominatim Results:', data);
-
-        if (!data || !data.length) {
-=======
         // Send the location exactly as typed — no hardcoded city appended.
         // Nigeria is appended only as a country hint to narrow results.
         const searchText = locationText.toLowerCase().includes('nigeria')
@@ -978,61 +854,14 @@ async function getCoordinatesWithFallback(locationText) {
         console.log('📦 Geocode result:', data);
 
         if (!data || !data.success || !data.lat || !data.lng) {
->>>>>>> e6cfcdf (Update agent-loged files)
             console.warn('❌ No location results returned');
             return null;
         }
 
-<<<<<<< HEAD
-        const first = data[0];
-        const displayName = (first.display_name || '').toLowerCase();
-
-        // ── THE FIX: EXTRACT SIGNIFICANT KEYWORDS TO ACCURATELY VALIDATE LOCATIONS ──
-        const cleanWords = (str) => {
-            return str
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "") // Strip accents/diacritics
-                .replace(/[^\w\s-]/g, ' ')       // Replace punctuation with whitespace
-                .split(/\s+/)
-                .filter(w => w.length > 1 && !['no', 'no.', 'street', 'road', 'layout', 'lane', 'avenue', 'close', 'enugu', 'nigeria'].includes(w));
-        };
-
-        const searchWords = cleanWords(locationText);
-
-        let matched = false;
-        if (searchWords.length === 0) {
-            // If the query only contained descriptors or place names, trust Nominatim's internal search matches
-            matched = true;
-        } else {
-            // Match succeeds if ANY of the primary area keywords overlap with the returned location profile
-            matched = searchWords.some(word => displayName.includes(word));
-        }
-
-        console.log('🔍 Relaxed Match Check:', {
-            searchWords,
-            result: displayName,
-            matched
-        });
-
-        if (!matched) {
-            console.warn('❌ Result does not match significant keywords of user input');
-            return null;
-        }
-
-        return {
-            lat: parseFloat(first.lat),
-            lon: parseFloat(first.lon)
-        };
-
-    } catch (error) {
-        console.error('❌ Nominatim API connection error:', error);
-=======
         return { lat: data.lat, lon: data.lng };
 
     } catch (error) {
         console.error('❌ Geocode API error:', error);
->>>>>>> e6cfcdf (Update agent-loged files)
         return null;
     }
 }
@@ -1253,12 +1082,6 @@ window.toggleDeal = async function(id, isClosed) {
         blockWrapper.style.cssText = 'display: contents;'; 
         blockWrapper.setAttribute('data-status', 'active');
 
-<<<<<<< HEAD
-        // Compile HTML strings 
-        let cardsHTML = '';
-        propertyArray.forEach(p => {
-            cardsHTML += propertyCard(p);
-=======
         // Compile HTML strings
         let cardsHTML = '';
         propertyArray.forEach(p => {
@@ -1267,7 +1090,6 @@ window.toggleDeal = async function(id, isClosed) {
             } catch (e) {
                 console.error('[propertyCard] render error for', p._id, e);
             }
->>>>>>> e6cfcdf (Update agent-loged files)
         });
         blockWrapper.innerHTML = cardsHTML;
 
@@ -1304,15 +1126,11 @@ window.toggleDeal = async function(id, isClosed) {
                     if (blockContainer.getAttribute('data-status') !== 'active') {
                         let innerCardsHTML = '';
                         propertiesList.forEach(p => {
-<<<<<<< HEAD
-                            innerCardsHTML += propertyCard(p);
-=======
                             try {
                                 innerCardsHTML += propertyCard(p);
                             } catch (e) {
                                 console.error('[propertyCard] re-render error for', p._id, e);
                             }
->>>>>>> e6cfcdf (Update agent-loged files)
                         });
                         blockContainer.innerHTML = innerCardsHTML;
                         blockContainer.setAttribute('data-status', 'active');
@@ -1350,16 +1168,6 @@ window.toggleDeal = async function(id, isClosed) {
     });
 
 function propertyCard(p) {
-<<<<<<< HEAD
-        const imgSrc = p.imageNames && p.imageNames.length
-            ? `/agent-loged/upload-property/${p.imageNames[0]}`
-            : 'profile.png';
-        const price = Number(p.price).toLocaleString();
-        const date = new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        const isLand = (p.type || '').toLowerCase() === 'land';
-        const isVerified = (p.stand || '').toLowerCase() === 'verified agent';
-        const isClosed = p.isClosed === true; 
-=======
         const hasImages  = p.imageNames && p.imageNames.length > 0;
 
         // Build the correct image src — handle three cases:
@@ -1394,20 +1202,13 @@ function propertyCard(p) {
         } else {
             mediaHtml = `<div style="width:100%;height:100%;background:#e8f5f4;display:flex;align-items:center;justify-content:center;${filterStyle}"><i class="fa-solid fa-house" style="font-size:2rem;color:#0d7068;opacity:0.4;"></i></div>`;
         } 
->>>>>>> e6cfcdf (Update agent-loged files)
 
         // Explicitly forces opacity and transform values inline to bypass legacy stylesheet classes cleanly
         return `
             <div class="property-card" id="card-${p._id}" data-property="${encodeURIComponent(JSON.stringify(p))}" style="opacity: 1 !important; transform: none !important; visibility: visible !important;">
-<<<<<<< HEAD
-                <div class="card-image">
-                    <!-- Apply visual transparency filter when a property is closed -->
-                    <img src="${imgSrc}" alt="${p.type || 'Property'}" loading="lazy" style="${isClosed ? 'filter: grayscale(80%) opacity(0.65);' : ''}">
-=======
                 <div class="card-image" style="position:relative;overflow:hidden;">
                     <!-- Apply visual transparency filter when a property is closed -->
                     ${mediaHtml}
->>>>>>> e6cfcdf (Update agent-loged files)
                     <span class="card-type-badge">${p.type || 'Property'}${p.title ? ', ' + p.title : ''}</span>
                     ${p.category ? `<span class="card-category-badge ${p.category}">${p.category === 'shortlet' ? 'Short-let' : p.category === 'rent' ? 'For Rent' : 'For Sale'}</span>` : ''}
                     ${isVerified ? `<span class="card-verified-badge"><i class="fa-solid fa-circle-check"></i></span>` : ''}
@@ -1540,8 +1341,6 @@ function propertyCard(p) {
     let editSelectedFeatures = new Set();
     let currentEditId     = null;
 
-<<<<<<< HEAD
-=======
     // ── Edit modal video state ─────────────────────────────────────────────
     let editSelectedVideo   = null;   // new File/Blob picked by the agent
     let editExistingVideo   = null;   // filename already saved on the server
@@ -1621,7 +1420,6 @@ function propertyCard(p) {
         });
     }
 
->>>>>>> e6cfcdf (Update agent-loged files)
     function handleEditTypeChange() {
         const isLand = editTypeSelect.value === 'land';
         editGroupBeds.style.display  = isLand ? 'none' : '';
@@ -1648,20 +1446,6 @@ function propertyCard(p) {
         });
     }
 
-<<<<<<< HEAD
-=======
-    // Live formatter for last price field (edit form)
-    const editLastPriceInput = document.getElementById('editLastPrice');
-    if (editLastPriceInput) {
-        editLastPriceInput.addEventListener('input', function () {
-            const raw = this.value.replace(/[^0-9]/g, '');
-            this.value = raw ? Number(raw).toLocaleString('en-NG') : '';
-            const len = this.value.length;
-            this.setSelectionRange(len, len);
-        });
-    }
-
->>>>>>> e6cfcdf (Update agent-loged files)
     function initEditFeatures(existing) {
         const list = Array.isArray(existing)
             ? existing
@@ -1755,41 +1539,21 @@ function propertyCard(p) {
         document.getElementById('editTitle').value       = p.title       || '';
         // Show price formatted with commas for readability (e.g. 1,000,000)
         document.getElementById('editPrice').value       = p.price ? Number(p.price).toLocaleString('en-NG') : '';
-<<<<<<< HEAD
-=======
-        // Pre-fill last price if set
-        const editLastPriceEl = document.getElementById('editLastPrice');
-        if (editLastPriceEl) editLastPriceEl.value = p.lastPrice ? Number(p.lastPrice).toLocaleString('en-NG') : '';
->>>>>>> e6cfcdf (Update agent-loged files)
         document.getElementById('editLocation').value    = p.location    || '';
         document.getElementById('editBeds').value        = p.beds        || '';
         document.getElementById('editBaths').value       = p.baths       || '';
         document.getElementById('editArea').value        = p.area        || '';
         document.getElementById('editDescription').value = p.description || '';
-<<<<<<< HEAD
-        
-        // Populate hidden layout map input fields if they exist in your edit form schema
-        if (document.getElementById('editLat')) document.getElementById('editLat').value = p.lat || '';
-        if (document.getElementById('editLng')) document.getElementById('editLng').value = p.lng || '';
-=======
-        // Pre-fill inspection time and negotiation note
-        const editInspEl = document.getElementById('editInspectionTime');
-        if (editInspEl) editInspEl.value = p.inspectionTime || '';
-        const editNegEl = document.getElementById('editNegotiationNote');
-        if (editNegEl) editNegEl.value = p.negotiationNote || '';
         
         // Populate hidden layout map input fields if they exist in your edit form schema
         if (document.getElementById('editLat')) document.getElementById('editLat').value = p.latitude || p.lat || '';
         if (document.getElementById('editLng')) document.getElementById('editLng').value = p.longitude || p.lng || '';
->>>>>>> e6cfcdf (Update agent-loged files)
         
         editTypeSelect.value = (p.type || 'house').toLowerCase();
         handleEditTypeChange();
         initEditFeatures(p.features);
         updateEditPreview();
 
-<<<<<<< HEAD
-=======
         // Pre-populate existing video
         editSelectedVideo = null;
         editExistingVideo = p.videoName || null;
@@ -1799,7 +1563,6 @@ function propertyCard(p) {
         if (editVidInput) editVidInput.value = '';
         renderEditVideoPreview();
 
->>>>>>> e6cfcdf (Update agent-loged files)
         document.getElementById('editModalOverlay').classList.add('active');
         document.body.style.overflow = 'hidden';
     }
@@ -1807,17 +1570,11 @@ function propertyCard(p) {
     window.closeEditModal = function() {
         document.getElementById('editModalOverlay').classList.remove('active');
         document.body.style.overflow = 'auto';
-<<<<<<< HEAD
-        currentEditId  = null;
-        editImages     = [];
-        existingImages = [];
-=======
         currentEditId     = null;
         editImages        = [];
         existingImages    = [];
         editSelectedVideo = null;
         editExistingVideo = null;
->>>>>>> e6cfcdf (Update agent-loged files)
     };
 
     window.submitEdit = async function() {
@@ -1825,13 +1582,8 @@ function propertyCard(p) {
         const spinner = btn.querySelector('.spinner');
         const btnText = btn.querySelector('.btn-text');
 
-<<<<<<< HEAD
-        if (editImages.length === 0 && existingImages.length === 0) { 
-            alertBox.warning('No Images', 'Please keep or upload at least one image'); 
-=======
         if (editImages.length === 0 && existingImages.length === 0 && !editSelectedVideo && !editExistingVideo) { 
             alertBox.warning('No Media', 'Please keep or upload at least one image or a video'); 
->>>>>>> e6cfcdf (Update agent-loged files)
             return; 
         }
 
@@ -1897,21 +1649,12 @@ function propertyCard(p) {
         existingImages.forEach(image => formData.append('keepImages', image));
         editImages.forEach(file => formData.append('file', file));
 
-<<<<<<< HEAD
-=======
-        // Strip comma formatting from lastPrice
-        const editLastPriceEl2 = document.getElementById('editLastPrice');
-        if (editLastPriceEl2 && editLastPriceEl2.value) {
-            formData.set('lastPrice', editLastPriceEl2.value.replace(/[^0-9]/g, ''));
-        }
-
         // Append new video if one was picked; removeVideo flag is already in the form
         if (editSelectedVideo) {
             const videoFilename = editSelectedVideo.name || `video_${Date.now()}.mp4`;
             formData.append('video', editSelectedVideo, videoFilename);
         }
 
->>>>>>> e6cfcdf (Update agent-loged files)
         btn.disabled          = true;
         spinner.style.display = 'inline-block';
         btnText.style.display = 'inline';
@@ -2021,16 +1764,11 @@ window.closeMapPicker = function () {
         resultsEl.innerHTML = '<p style="font-size:0.8rem;color:#888;padding:4px;">Searching...</p>';
 
         try {
-<<<<<<< HEAD
-            const res  = await fetch(
-                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(input + ', Enugu, Nigeria')}&limit=5`,
-=======
             const searchQuery = input.toLowerCase().includes('nigeria')
                 ? input
                 : `${input}, Nigeria`;
             const res  = await fetch(
                 `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5&countrycodes=ng`,
->>>>>>> e6cfcdf (Update agent-loged files)
                 { headers: { 'User-Agent': 'EasyFind-Property-Marketplace' } }
             );
             const data = await res.json();
@@ -2293,11 +2031,7 @@ window.generateAIDescription = async function(mode) {
                 type: "alerts", 
                 message: isVerified 
                     ? "your account has been verified you can now post unlimited property and make sale faster with trust." 
-<<<<<<< HEAD
-                    : "Action Required: Please verify your account to list properties worth above ₦1M.", 
-=======
                     : "Action Required: Please verify your account to list properties worth above ₦1M and list onlimited properties.", 
->>>>>>> e6cfcdf (Update agent-loged files)
                 unread: !isVerified,
                 url: isVerified ? null : "/agent-verification",
                 isDynamic: false
